@@ -19,11 +19,19 @@ def browser():
         },
     )
 
-    if os.getenv("CI") == "true":
+    is_ci = (
+    os.getenv("GITHUB_ACTIONS", "").lower() == "true"
+    or os.getenv("CI", "").lower() in ("true", "1", "yes")
+    )
+
+    if is_ci:
         options.add_argument("--headless=new")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
         options.add_argument("--window-size=1920,1080")
+    
+    print(f"CI mode: {is_ci}")
+    print(f"Chrome arguments: {options.arguments}")
 
     driver = webdriver.Chrome(options=options)
 
