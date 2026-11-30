@@ -13,9 +13,7 @@ class FormPage(BasePage):
             locator = self.FIELD_LOCATORS.get(name)
 
             if locator is None:
-                raise ValueError(
-                    f"Неизвестное поле формы: {name}"
-                )
+                raise ValueError(f"Неизвестное поле формы: {name}")
 
             self.fill_field(locator, str(value))
 

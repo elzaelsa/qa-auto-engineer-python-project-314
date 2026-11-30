@@ -1,7 +1,6 @@
-
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 
 class TaskShowPage:
@@ -33,30 +32,20 @@ class TaskShowPage:
         self.wait = WebDriverWait(driver, 10)
 
     def is_opened(self):
-        return self.wait.until(
-            EC.visibility_of_element_located(self.TITLE)
-        )
+        return self.wait.until(EC.visibility_of_element_located(self.TITLE))
 
     def get_task_id(self):
-        return self.wait.until(
-            EC.visibility_of_element_located(self.ID)
-        ).text
+        return self.wait.until(EC.visibility_of_element_located(self.ID)).text
 
     def get_assignee(self):
-        return self.wait.until(
-            EC.visibility_of_element_located(self.ASSIGNEE)
-        ).text
+        return self.wait.until(EC.visibility_of_element_located(self.ASSIGNEE)).text
 
     def get_title(self):
-        fields = self.wait.until(
-            EC.visibility_of_all_elements_located(self.FIELDS)
-        )
+        fields = self.wait.until(EC.visibility_of_all_elements_located(self.FIELDS))
         return fields[1].text
 
     def get_content(self):
-        fields = self.wait.until(
-            EC.visibility_of_all_elements_located(self.FIELDS)
-        )
+        fields = self.wait.until(EC.visibility_of_all_elements_located(self.FIELDS))
         return fields[2].text
 
     def get_labels(self):

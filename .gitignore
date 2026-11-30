@@ -1,23 +1,6 @@
-# Python
-__pycache__/
-*.py[cod]
-*.so
-
-# Virtual environment
 .venv/
-venv/
-
-# Pytest
+__pycache__/
 .pytest_cache/
-
-# Coverage
-.coverage
-coverage.xml
-htmlcov/
-
-# IDE
-.idea/
-.vscode/
-
-# OS
+.ruff_cache/
+tmp/
 .DS_Store

@@ -24,9 +24,7 @@ class LabelsPage(ListPage):
         return self.visible(self.LABELS_TABLE)
 
     def get_label_data(self, row):
-        return {
-            "name": row.find_element(*self.NAME_CELLS).text.strip()
-        }
+        return {"name": row.find_element(*self.NAME_CELLS).text.strip()}
 
     def get_item_data(self, row):
         return self.get_label_data(row)

@@ -32,25 +32,15 @@ class UserFormPage(FormPage):
 
     def get_user_data(self):
         return {
-            "email": self.visible(
-                self.EMAIL_INPUT
-            ).get_attribute("value"),
-            "first_name": self.visible(
-                self.FIRST_NAME_INPUT
-            ).get_attribute("value"),
-            "last_name": self.visible(
-                self.LAST_NAME_INPUT
-            ).get_attribute("value"),
+            "email": self.visible(self.EMAIL_INPUT).get_attribute("value"),
+            "first_name": self.visible(self.FIRST_NAME_INPUT).get_attribute("value"),
+            "last_name": self.visible(self.LAST_NAME_INPUT).get_attribute("value"),
         }
 
     def get_email(self):
-        return self.visible(
-            self.EMAIL_INPUT
-        ).get_attribute("value")
+        return self.visible(self.EMAIL_INPUT).get_attribute("value")
 
     def delete_user(self):
         self.delete()
 
-        self.visible(
-            (By.CSS_SELECTOR, "table.RaDatagrid-table")
-        )
+        self.visible((By.CSS_SELECTOR, "table.RaDatagrid-table"))

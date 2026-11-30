@@ -41,14 +41,10 @@ class BasePage:
         return self
 
     def visible(self, locator):
-        return self.wait.until(
-            EC.visibility_of_element_located(locator)
-        )
+        return self.wait.until(EC.visibility_of_element_located(locator))
 
     def click(self, locator):
-        element = self.wait.until(
-            EC.element_to_be_clickable(locator)
-        )
+        element = self.wait.until(EC.element_to_be_clickable(locator))
         element.click()
         return element
 
@@ -97,7 +93,5 @@ class BasePage:
         self.click(option)
 
         self.eventually(
-            EC.invisibility_of_element_located(
-                (By.CSS_SELECTOR, '[role="listbox"]')
-            )
+            EC.invisibility_of_element_located((By.CSS_SELECTOR, '[role="listbox"]'))
         )

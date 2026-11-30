@@ -1,10 +1,9 @@
-
 import os
 from uuid import uuid4
 
 from tests.helpers import authorize
-from tests.pages.labels_page import LabelsPage
 from tests.pages.label_form_page import LabelFormPage
+from tests.pages.labels_page import LabelsPage
 
 
 def test_create_label(browser):
@@ -29,10 +28,7 @@ def test_create_label(browser):
 
     rows = driver.find_elements(*LabelsPage.STATUS_ROWS)
 
-    assert any(
-        labels_page.get_label_data(row)["name"] == name
-        for row in rows
-    )
+    assert any(labels_page.get_label_data(row)["name"] == name for row in rows)
 
 
 def test_labels_list(browser):
@@ -75,10 +71,7 @@ def test_delete_label(browser):
 
     rows = driver.find_elements(*LabelsPage.STATUS_ROWS)
 
-    assert not any(
-        labels_page.get_label_data(row)["name"] == name
-        for row in rows
-    )
+    assert not any(labels_page.get_label_data(row)["name"] == name for row in rows)
 
 
 def test_bulk_delete_labels(browser):
@@ -102,10 +95,7 @@ def test_bulk_delete_labels(browser):
 
     rows = driver.find_elements(*LabelsPage.STATUS_ROWS)
 
-    remaining_names = [
-        labels_page.get_label_data(row)["name"]
-        for row in rows
-    ]
+    remaining_names = [labels_page.get_label_data(row)["name"] for row in rows]
 
     for name in names:
         assert name not in remaining_names
@@ -135,7 +125,4 @@ def test_edit_label(browser):
 
     rows = driver.find_elements(*LabelsPage.STATUS_ROWS)
 
-    assert any(
-        labels_page.get_label_data(row)["name"] == new_name
-        for row in rows
-    )
+    assert any(labels_page.get_label_data(row)["name"] == new_name for row in rows)

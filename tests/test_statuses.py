@@ -1,9 +1,8 @@
-
 import os
 
 from tests.helpers import authorize
-from tests.pages.statuses_page import StatusesPage
 from tests.pages.status_form_page import StatusFormPage
+from tests.pages.statuses_page import StatusesPage
 
 
 def test_create_status(browser):
@@ -31,7 +30,8 @@ def test_create_status(browser):
     rows = driver.find_elements(*StatusesPage.STATUS_ROWS)
 
     assert any(
-        statuses_page.get_status_data(row) == {
+        statuses_page.get_status_data(row)
+        == {
             "name": name,
             "slug": slug,
         }
@@ -90,7 +90,8 @@ def test_edit_status(browser):
     rows = driver.find_elements(*StatusesPage.STATUS_ROWS)
 
     assert any(
-        statuses_page.get_status_data(row) == {
+        statuses_page.get_status_data(row)
+        == {
             "name": new_name,
             "slug": new_slug,
         }
@@ -118,8 +119,7 @@ def test_delete_status(browser):
     rows = driver.find_elements(*StatusesPage.STATUS_ROWS)
 
     assert not any(
-        statuses_page.get_status_data(row)["name"] == status_name
-        for row in rows
+        statuses_page.get_status_data(row)["name"] == status_name for row in rows
     )
 
 
@@ -147,10 +147,7 @@ def test_bulk_delete_statuses(browser):
 
     rows = driver.find_elements(*StatusesPage.STATUS_ROWS)
 
-    remaining_names = [
-        statuses_page.get_status_data(row)["name"]
-        for row in rows
-    ]
+    remaining_names = [statuses_page.get_status_data(row)["name"] for row in rows]
 
     for name in statuses_to_delete:
         assert name not in remaining_names

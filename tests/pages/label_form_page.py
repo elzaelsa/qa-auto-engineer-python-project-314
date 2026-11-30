@@ -1,4 +1,3 @@
-
 from selenium.webdriver.common.by import By
 
 from tests.pages.form_page import FormPage
@@ -20,6 +19,4 @@ class LabelFormPage(FormPage):
         self.save()
 
     def get_label_name(self):
-        return self.visible(
-            self.NAME_INPUT
-        ).get_attribute("value")
+        return self.visible(self.NAME_INPUT).get_attribute("value")

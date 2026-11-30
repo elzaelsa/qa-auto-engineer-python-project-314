@@ -1,14 +1,13 @@
-
 import os
 import uuid
 
 from selenium.webdriver.common.by import By
 
 from tests.helpers import authorize
-from tests.pages.tasks_board_page import TasksBoardPage
-from tests.pages.task_form_page import TaskFormPage
 from tests.pages.status_form_page import StatusFormPage
 from tests.pages.statuses_page import StatusesPage
+from tests.pages.task_form_page import TaskFormPage
+from tests.pages.tasks_board_page import TasksBoardPage
 
 
 def test_tasks_board(browser):
@@ -55,8 +54,7 @@ def test_create_task(browser):
     column_cards = board_page.get_column_cards("2")
 
     assert any(
-        item.find_element(*board_page.CARD_TITLE).text == title
-        for item in column_cards
+        item.find_element(*board_page.CARD_TITLE).text == title for item in column_cards
     )
 
 
@@ -82,9 +80,7 @@ def test_filter_by_assignee(browser):
     board_page.clear_filter(board_page.ASSIGNEE_FILTER)
 
     board_page.wait.until(
-        lambda driver: (
-            board_page.get_all_cards_count() == initial_count
-        )
+        lambda driver: board_page.get_all_cards_count() == initial_count
     )
 
 
@@ -130,7 +126,6 @@ def test_filter_by_status(browser):
     assert len(other_columns_cards) == 0
 
 
-
 def test_edit_status(browser):
     driver = browser
     authorize(driver)
@@ -160,7 +155,6 @@ def test_edit_status(browser):
     }
 
 
-
 def test_move_task_between_columns(browser):
     driver = browser
     authorize(driver)
@@ -175,8 +169,7 @@ def test_move_task_between_columns(browser):
     source_cards = board_page.get_column_cards("1")
 
     assert any(
-        card.find_element(*board_page.CARD_TITLE).text.strip()
-        == task_title
+        card.find_element(*board_page.CARD_TITLE).text.strip() == task_title
         for card in source_cards
     )
 
@@ -184,8 +177,7 @@ def test_move_task_between_columns(browser):
 
     board_page.wait.until(
         lambda driver: any(
-            card.find_element(*board_page.CARD_TITLE).text.strip()
-            == task_title
+            card.find_element(*board_page.CARD_TITLE).text.strip() == task_title
             for card in board_page.get_column_cards("2")
         )
     )
@@ -193,16 +185,14 @@ def test_move_task_between_columns(browser):
     target_cards = board_page.get_column_cards("2")
 
     assert any(
-        card.find_element(*board_page.CARD_TITLE).text.strip()
-        == task_title
+        card.find_element(*board_page.CARD_TITLE).text.strip() == task_title
         for card in target_cards
     )
 
     source_cards = board_page.get_column_cards("1")
 
     assert not any(
-        card.find_element(*board_page.CARD_TITLE).text.strip()
-        == task_title
+        card.find_element(*board_page.CARD_TITLE).text.strip() == task_title
         for card in source_cards
     )
 
@@ -237,9 +227,7 @@ def test_delete_task(browser):
         lambda driver: (
             board_page.get_all_cards_count() == expected_count
             and not any(
-                task_title == card.find_element(
-                    *board_page.CARD_TITLE
-                ).text.strip()
+                task_title == card.find_element(*board_page.CARD_TITLE).text.strip()
                 for card in board_page.get_all_cards()
             )
         )

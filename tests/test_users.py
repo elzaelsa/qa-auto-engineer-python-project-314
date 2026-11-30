@@ -1,10 +1,9 @@
-
 import os
 from uuid import uuid4
 
 from tests.helpers import authorize
-from tests.pages.users_page import UsersPage
 from tests.pages.user_form_page import UserFormPage
+from tests.pages.users_page import UsersPage
 
 
 def test_users_list(browser):
@@ -18,9 +17,7 @@ def test_users_list(browser):
 
     assert users_page.get_users_count() == 8
 
-    first_user = users_page.get_user_data(
-        driver.find_elements(*UsersPage.USER_ROWS)[0]
-    )
+    first_user = users_page.get_user_data(driver.find_elements(*UsersPage.USER_ROWS)[0])
 
     assert first_user["email"]
     assert first_user["first_name"]
@@ -145,9 +142,7 @@ def test_bulk_delete_users(browser):
     users_page.delete_selected_users()
 
     users_page.wait.until(
-        lambda driver: len(
-            driver.find_elements(*UsersPage.USER_ROWS)
-        ) == 0
+        lambda driver: len(driver.find_elements(*UsersPage.USER_ROWS)) == 0
     )
 
     assert users_page.get_users_count() == 0

@@ -1,6 +1,4 @@
-
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
 
 from tests.pages.form_page import FormPage
 
@@ -64,8 +62,7 @@ class TaskFormPage(FormPage):
 
         option = (
             By.XPATH,
-            "//*[@role='option' and normalize-space(.)="
-            f"'{label}']",
+            f"//*[@role='option' and normalize-space(.)='{label}']",
         )
 
         element = self.visible(option)
@@ -76,7 +73,5 @@ class TaskFormPage(FormPage):
         )
 
         self.eventually(
-            lambda driver: label in driver.find_element(
-                *self.LABEL_CONTAINER
-            ).text
+            lambda driver: label in driver.find_element(*self.LABEL_CONTAINER).text
         )

@@ -1,4 +1,3 @@
-
 from selenium.webdriver.common.by import By
 
 from tests.pages.form_page import FormPage
@@ -29,10 +28,6 @@ class StatusFormPage(FormPage):
 
     def get_status_data(self):
         return {
-            "name": self.visible(
-                self.NAME_INPUT
-            ).get_attribute("value"),
-            "slug": self.visible(
-                self.SLUG_INPUT
-            ).get_attribute("value"),
+            "name": self.visible(self.NAME_INPUT).get_attribute("value"),
+            "slug": self.visible(self.SLUG_INPUT).get_attribute("value"),
         }

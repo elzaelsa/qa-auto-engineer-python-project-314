@@ -1,6 +1,5 @@
-
-from selenium.webdriver.common.by import By
 from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.by import By
 
 from tests.pages.base_page import BasePage
 
@@ -50,11 +49,7 @@ class TasksBoardPage(BasePage):
         return self.visible(self.TITLE)
 
     def get_columns_count(self):
-        self.eventually(
-            lambda driver: len(
-                driver.find_elements(*self.COLUMNS)
-            ) > 0
-        )
+        self.eventually(lambda driver: len(driver.find_elements(*self.COLUMNS)) > 0)
         return len(self.driver.find_elements(*self.COLUMNS))
 
     def get_all_cards(self):
@@ -79,9 +74,7 @@ class TasksBoardPage(BasePage):
 
     def _find_card_by_title(self, title):
         for card in self.get_all_cards():
-            card_title = card.find_element(
-                *self.CARD_TITLE
-            ).text.strip()
+            card_title = card.find_element(*self.CARD_TITLE).text.strip()
 
             if card_title == title:
                 return card
@@ -89,9 +82,7 @@ class TasksBoardPage(BasePage):
         return False
 
     def get_card_by_title(self, title):
-        return self.eventually(
-            lambda driver: self._find_card_by_title(title)
-        )
+        return self.eventually(lambda driver: self._find_card_by_title(title))
 
     def select_filter_option(self, filter_locator, option_name):
         self.select_option(filter_locator, option_name)
@@ -119,9 +110,11 @@ class TasksBoardPage(BasePage):
         self.click(self.CLEAR_FILTER_OPTION)
 
         self.eventually(
-            lambda driver: not driver.find_elements(
-                By.CSS_SELECTOR,
-                '[role="listbox"]',
+            lambda driver: (
+                not driver.find_elements(
+                    By.CSS_SELECTOR,
+                    '[role="listbox"]',
+                )
             )
         )
 

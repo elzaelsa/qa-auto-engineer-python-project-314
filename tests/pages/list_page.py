@@ -1,5 +1,4 @@
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
 
 from tests.pages.base_page import BasePage
 
@@ -69,9 +68,11 @@ class ListPage(BasePage):
         self.visible(self.TABLE_BODY)
 
         return self.eventually(
-            lambda driver: not any(
-                self.get_item_data(row).get(self.ITEM_KEY) == key
-                for row in driver.find_elements(*self.ROWS)
+            lambda driver: (
+                not any(
+                    self.get_item_data(row).get(self.ITEM_KEY) == key
+                    for row in driver.find_elements(*self.ROWS)
+                )
             )
         )
 
@@ -94,12 +95,15 @@ class ListPage(BasePage):
         self.click(self.SELECT_ALL)
 
         self.eventually(
-            lambda driver: len(
-                driver.find_elements(
-                    By.CSS_SELECTOR,
-                    'tbody.datagrid-body input[type="checkbox"]:checked',
+            lambda driver: (
+                len(
+                    driver.find_elements(
+                        By.CSS_SELECTOR,
+                        'tbody.datagrid-body input[type="checkbox"]:checked',
+                    )
                 )
-            ) == self.get_count()
+                == self.get_count()
+            )
         )
 
     def delete_selected(self):

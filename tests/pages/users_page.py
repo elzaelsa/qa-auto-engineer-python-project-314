@@ -37,12 +37,8 @@ class UsersPage(ListPage):
     def get_user_data(self, row):
         return {
             "email": row.find_element(*self.EMAIL_CELLS).text.strip(),
-            "first_name": row.find_element(
-                *self.FIRST_NAME_CELLS
-            ).text.strip(),
-            "last_name": row.find_element(
-                *self.LAST_NAME_CELLS
-            ).text.strip(),
+            "first_name": row.find_element(*self.FIRST_NAME_CELLS).text.strip(),
+            "last_name": row.find_element(*self.LAST_NAME_CELLS).text.strip(),
         }
 
     def get_item_data(self, row):
