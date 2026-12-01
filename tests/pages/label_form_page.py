@@ -6,9 +6,7 @@ from tests.pages.form_page import FormPage
 class LabelFormPage(FormPage):
     NAME_INPUT = (By.NAME, "name")
 
-    FIELD_LOCATORS = {
-        "name": NAME_INPUT,
-    }
+    FIELD_LOCATORS = {"name": NAME_INPUT,}
 
     def create_label(self, name):
         self.fill(name=name)

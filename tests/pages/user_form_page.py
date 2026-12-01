@@ -11,8 +11,8 @@ class UserFormPage(FormPage):
     FIELD_LOCATORS = {
         "email": EMAIL_INPUT,
         "first_name": FIRST_NAME_INPUT,
-        "last_name": LAST_NAME_INPUT,
-    }
+        "last_name": LAST_NAME_INPUT
+        }
 
     def create_user(self, email, first_name, last_name):
         self.fill(

@@ -2,8 +2,7 @@ from tests.pages.base_page import BasePage
 
 
 class FormPage(BasePage):
-    FIELD_LOCATORS = {}
-
+ 
     def is_opened(self):
         first_field = next(iter(self.FIELD_LOCATORS.values()))
         return self.visible(first_field)
