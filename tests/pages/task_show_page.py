@@ -19,10 +19,10 @@ class TaskShowPage(BasePage):
         By.CSS_SELECTOR,
         ".RaReferenceField-link",
     )
-    FIELDS = (
+    CONTENT = (
         By.CSS_SELECTOR,
-        ".RaSimpleShowLayout-stack > span",
-    )
+        ".RaEdit-main .MuiCardContent-root > div > span.MuiTypography-body2",
+    )  
     LABELS = (
         By.CSS_SELECTOR,
         ".RaSingleFieldList-link",
@@ -43,12 +43,16 @@ class TaskShowPage(BasePage):
         return self.wait.until(EC.visibility_of_element_located(self.ASSIGNEE_EDIT)).text
 
     def get_title(self):
-        fields = self.wait.until(EC.visibility_of_all_elements_located(self.FIELDS))
-        return fields[1].text
+        fields = self.wait.until(
+            EC.visibility_of_all_elements_located(self.CONTENT)
+        )
+        return fields[0].text.strip()
 
     def get_content(self):
-        fields = self.wait.until(EC.visibility_of_all_elements_located(self.FIELDS))
-        return fields[2].text
+        fields = self.wait.until(
+            EC.visibility_of_all_elements_located(self.CONTENT)
+        )
+        return fields[1].text.strip()
 
     def get_labels(self):
         labels = self.driver.find_elements(*self.LABELS)

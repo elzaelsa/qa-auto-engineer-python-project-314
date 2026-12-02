@@ -40,7 +40,12 @@ def test_create_task(browser):
 
     task_form.select_assignee("john@google.com")
     task_form.select_status("To Review")
-    task_form.create_task(title)
+    
+    content = f"Test task content {uuid.uuid4().hex[:8]}"
+
+    task_form.select_assignee("john@google.com")
+    task_form.select_status("To Review")
+    task_form.create_task(title, content)
 
     driver.get(os.environ["APP_BASE_URL"] + "/#/tasks")
 
@@ -122,7 +127,12 @@ def test_edit_task(browser):
     task_form = TaskFormPage(driver)
     assert task_form.is_opened()
 
-    task_form.update_task(title=new_title)
+    new_content = f"Updated content {uuid.uuid4().hex[:8]}"
+
+    task_form.update_task(
+        title=new_title,
+        content=new_content,
+    )
 
     updated_card = board_page.get_card_by_title(new_title)
 
@@ -313,3 +323,29 @@ def test_filter_by_status(browser):
         return True
 
     assert board_page.eventually(is_filtered)
+
+
+def test_task_details(browser):
+    driver = browser
+    authorize(driver)
+
+    driver.get(os.environ["APP_BASE_URL"] + "/#/tasks")
+
+    board_page = TasksBoardPage(driver)
+    assert board_page.is_opened()
+
+    task_title = "Task 5"
+    board_page.open_card_show(task_title)
+
+    task_show_page = TaskShowPage(driver)
+    assert task_show_page.is_opened()
+
+    task_id = task_show_page.get_task_id()
+    actual_title = task_show_page.get_title()
+    actual_content = task_show_page.get_content()
+    actual_assignee = task_show_page.get_assignee_edit()
+
+    assert task_id
+    assert actual_title == task_title
+    assert actual_content
+    assert actual_assignee
