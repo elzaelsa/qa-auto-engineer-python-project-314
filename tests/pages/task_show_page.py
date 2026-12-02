@@ -1,10 +1,10 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+
 
 from tests.pages.base_page import BasePage
 
-class TaskShowPage:
+class TaskShowPage(BasePage):
     TITLE = (By.ID, "react-admin-title")
 
     ID = (
@@ -32,11 +32,6 @@ class TaskShowPage:
     By.CSS_SELECTOR,
     ".RaReferenceField-root a",
     )
-    
-
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
 
     def is_opened(self):
         return self.wait.until(EC.visibility_of_element_located(self.TITLE))
@@ -56,9 +51,16 @@ class TaskShowPage:
         return fields[2].text
 
     def get_labels(self):
-        labels = self.driver.find_elements(*self.LABELS)
-        return [label.text.strip() for label in labels]
+        labels = self.eventually(
+            lambda driver: driver.find_elements(*self.LABELS)
+    )
 
+        return [label.text.strip() for label in labels]
+     #   labels = self.driver.find_elements(*self.LABELS)
+      #  return [label.text.strip() for label in labels]
+
+
+    
     def get_assignee_show(self):
         return self.wait.until(
             EC.visibility_of_element_located(self.ASSIGNEE_SHOW)
