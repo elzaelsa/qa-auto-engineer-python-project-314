@@ -68,7 +68,15 @@ def test_filter_by_assignee(browser):
 
     expected_assignee = "john@google.com"
 
+    initial_titles = board_page.get_all_card_titles()
+
     board_page.filter_by_assignee(expected_assignee)
+    
+    board_page.eventually(
+        lambda driver: (
+            board_page.get_all_card_titles() != initial_titles
+        )
+    )
 
     filtered_titles = [
         card.find_element(*board_page.CARD_TITLE).text.strip()
