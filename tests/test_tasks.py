@@ -221,7 +221,15 @@ def test_filter_by_label(browser):
 
     expected_label = "bug"
 
+    initial_titles = board_page.get_all_card_titles()
+
     board_page.filter_by_label(expected_label)
+
+    board_page.eventually(
+        lambda driver: (
+            board_page.get_all_card_titles() != initial_titles
+        )
+    )
 
     filtered_titles = [
         card.find_element(*board_page.CARD_TITLE).text.strip()

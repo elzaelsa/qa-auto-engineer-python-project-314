@@ -51,15 +51,8 @@ class TaskShowPage(BasePage):
         return fields[2].text
 
     def get_labels(self):
-        labels = self.eventually(
-            lambda driver: driver.find_elements(*self.LABELS)
-    )
-
+        labels = self.driver.find_elements(*self.LABELS)
         return [label.text.strip() for label in labels]
-     #   labels = self.driver.find_elements(*self.LABELS)
-      #  return [label.text.strip() for label in labels]
-
-
     
     def get_assignee_show(self):
         return self.wait.until(
