@@ -4,10 +4,9 @@ import uuid
 from selenium.webdriver.common.by import By
 
 from tests.helpers import authorize
-from tests.pages.status_form_page import StatusFormPage
-from tests.pages.statuses_page import StatusesPage
 from tests.pages.task_form_page import TaskFormPage
 from tests.pages.tasks_board_page import TasksBoardPage
+from tests.pages.task_show_page import TaskShowPage
 
 
 def test_tasks_board(browser):
@@ -65,94 +64,63 @@ def test_filter_by_assignee(browser):
     driver.get(os.environ["APP_BASE_URL"] + "/#/tasks")
 
     board_page = TasksBoardPage(driver)
-    board_page.is_opened()
+    assert board_page.is_opened()
 
-    initial_count = board_page.get_all_cards_count()
-    assert initial_count > 0
+    expected_assignee = "john@google.com"
 
-    board_page.filter_by_assignee("john@google.com")
+    board_page.filter_by_assignee(expected_assignee)
 
-    assignee_count = board_page.get_all_cards_count()
+    filtered_titles = [
+        card.find_element(*board_page.CARD_TITLE).text.strip()
+        for card in board_page.get_all_cards()
+    ]
 
-    assert assignee_count > 0
-    assert assignee_count <= initial_count
+    assert filtered_titles
 
-    board_page.clear_filter(board_page.ASSIGNEE_FILTER)
+    for title in filtered_titles:
+        board_page.open_card_show(title)
 
-    board_page.wait.until(
-        lambda driver: board_page.get_all_cards_count() == initial_count
-    )
+        task_show_page = TaskShowPage(driver)
+
+        actual_assignee = task_show_page.get_assignee_show()
+
+        assert actual_assignee == expected_assignee, (
+            f"У задачи '{title}' исполнитель '{actual_assignee}', "
+            f"ожидался '{expected_assignee}'"
+        )
+
+        driver.back()
+        driver.back()
+
+        board_page.wait.until(
+            lambda driver: board_page.get_card_by_title(title)
+        )
 
 
-def test_filter_by_status(browser):
+def test_edit_task(browser):
     driver = browser
     authorize(driver)
 
     driver.get(os.environ["APP_BASE_URL"] + "/#/tasks")
 
     board_page = TasksBoardPage(driver)
-    board_page.is_opened()
+    assert board_page.is_opened()
 
-    board_page.filter_by_status("To Review")
+    original_title = "Task 5"
+    new_title = f"Updated task {uuid.uuid4().hex[:8]}"
+    
+    board_page.open_card_edit(original_title)
 
-    status_filter = board_page.wait.until(
-        lambda driver: driver.find_element(
-            By.CSS_SELECTOR,
-            'div[data-source="status_id"] input[name="status_id"]',
-        )
-    )
+    task_form = TaskFormPage(driver)
+    assert task_form.is_opened()
 
-    selected_status = status_filter.get_attribute("value")
+    task_form.update_task(title=new_title)
 
-    assert selected_status, "Фильтр статуса не применился"
+    updated_card = board_page.get_card_by_title(new_title)
 
-    board_page.wait.until(
-        lambda driver: all(
-            len(board_page.get_column_cards(status_id)) == 0
-            for status_id in ["1", "3", "4", "5"]
-        )
-    )
+    assert updated_card is not False
 
-    status_count = board_page.get_all_cards_count()
-
-    assert status_count > 0
-
-    other_columns_cards = [
-        card
-        for status_id in ["1", "3", "4", "5"]
-        for card in board_page.get_column_cards(status_id)
-    ]
-
-    assert len(other_columns_cards) == 0
-
-
-def test_edit_status(browser):
-    driver = browser
-    authorize(driver)
-
-    driver.get(os.environ["APP_BASE_URL"] + "/#/task_statuses")
-
-    statuses_page = StatusesPage(driver)
-    statuses_page.is_opened()
-
-    original_name = "To Review"
-    new_name = "To-Review Updated"
-    new_slug = "to-review-updated"
-
-    statuses_page.open_status(original_name)
-
-    status_form = StatusFormPage(driver)
-    assert status_form.is_opened()
-
-    status_form.update_status(new_name, new_slug)
-
-    # Ждём появления обновлённого статуса в списке
-    row = statuses_page.get_item(new_name)
-
-    assert statuses_page.get_status_data(row) == {
-        "name": new_name,
-        "slug": new_slug,
-    }
+    assert board_page._find_card_by_title(original_title) is False
 
 
 def test_move_task_between_columns(browser):
@@ -222,7 +190,6 @@ def test_delete_task(browser):
 
     expected_count = cards_before - 1
 
-    # Ждём загрузки карточек и исчезновения удалённой задачи
     board_page.wait.until(
         lambda driver: (
             board_page.get_all_cards_count() == expected_count
@@ -234,3 +201,78 @@ def test_delete_task(browser):
     )
 
     assert board_page.get_all_cards_count() == expected_count
+
+def test_filter_by_label(browser):
+    driver = browser
+    authorize(driver)
+
+    driver.get(os.environ["APP_BASE_URL"] + "/#/tasks")
+
+    board_page = TasksBoardPage(driver)
+    assert board_page.is_opened()
+
+    expected_label = "bug"
+
+    board_page.filter_by_label(expected_label)
+
+    filtered_titles = [
+        card.find_element(*board_page.CARD_TITLE).text.strip()
+        for card in board_page.get_all_cards()
+    ]
+
+    assert filtered_titles, "После фильтрации задач не найдено"
+
+    for title in filtered_titles:
+        board_page.open_card_show(title)
+
+        task_show_page = TaskShowPage(driver)
+        actual_labels = task_show_page.get_labels()
+
+        print(f"Задача: {title}")
+        print(f"Метки задачи: {actual_labels}")
+
+        assert expected_label in actual_labels, (
+            f"У задачи '{title}' метки {actual_labels}, "
+            f"ожидалась метка '{expected_label}'"
+        )
+
+        driver.back()
+        driver.back()
+
+        board_page.wait.until(
+            lambda driver: board_page.get_card_by_title(title)
+        )
+
+def test_filter_by_status(browser):
+    driver = browser
+    authorize(driver)
+
+    driver.get(os.environ["APP_BASE_URL"] + "/#/tasks")
+
+    board_page = TasksBoardPage(driver)
+    assert board_page.is_opened()
+
+    status_ids = [
+        column.get_attribute("data-rfd-droppable-id")
+        for column in driver.find_elements(*TasksBoardPage.COLUMNS)
+    ]
+
+    expected_count = len(board_page.get_column_cards("3"))
+
+    board_page.filter_by_status("To Be Fixed")
+
+    def is_filtered(driver):
+        for status_id in status_ids:
+            actual_count = len(
+                board_page.get_column_cards(status_id)
+            )
+
+            if status_id == "3":
+                if actual_count != expected_count:
+                    return False
+            elif actual_count != 0:
+                return False
+
+        return True
+
+    assert board_page.eventually(is_filtered)

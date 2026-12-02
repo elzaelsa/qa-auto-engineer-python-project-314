@@ -2,6 +2,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+from tests.pages.base_page import BasePage
 
 class TaskShowPage:
     TITLE = (By.ID, "react-admin-title")
@@ -14,7 +15,7 @@ class TaskShowPage:
         By.CSS_SELECTOR,
         "span.ra-field-createdAt .MuiTypography-body2",
     )
-    ASSIGNEE = (
+    ASSIGNEE_EDIT = (
         By.CSS_SELECTOR,
         ".RaReferenceField-link",
     )
@@ -27,6 +28,12 @@ class TaskShowPage:
         ".RaSingleFieldList-link",
     )
 
+    ASSIGNEE_SHOW = (
+    By.CSS_SELECTOR,
+    ".RaReferenceField-root a",
+    )
+    
+
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
@@ -37,8 +44,8 @@ class TaskShowPage:
     def get_task_id(self):
         return self.wait.until(EC.visibility_of_element_located(self.ID)).text
 
-    def get_assignee(self):
-        return self.wait.until(EC.visibility_of_element_located(self.ASSIGNEE)).text
+    def get_assignee_edit(self):
+        return self.wait.until(EC.visibility_of_element_located(self.ASSIGNEE_EDIT)).text
 
     def get_title(self):
         fields = self.wait.until(EC.visibility_of_all_elements_located(self.FIELDS))
@@ -51,3 +58,8 @@ class TaskShowPage:
     def get_labels(self):
         labels = self.driver.find_elements(*self.LABELS)
         return [label.text.strip() for label in labels]
+
+    def get_assignee_show(self):
+        return self.wait.until(
+            EC.visibility_of_element_located(self.ASSIGNEE_SHOW)
+        ).text.strip()

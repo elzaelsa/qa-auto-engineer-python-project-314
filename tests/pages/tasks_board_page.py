@@ -1,5 +1,6 @@
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 
 from tests.pages.base_page import BasePage
 
@@ -156,3 +157,27 @@ class TasksBoardPage(BasePage):
         actions.pause(self.DRAG_TARGET_PAUSE)
         actions.release()
         actions.perform()
+
+    def get_all_card_titles(self):
+        return {
+            card.find_element(*self.CARD_TITLE).text.strip()
+            for card in self.get_all_cards()
+        }
+    
+    def get_assignee(self):
+        return self.visible(self.ASSIGNEE_SELECT).get_attribute("value").strip()
+    
+
+    def open_card_show(self, title):
+        self.open_card_edit(title)
+
+        show_button = self.visible(
+            (By.CSS_SELECTOR, 'a[aria-label="Show"]')
+        )
+        show_button.click()
+
+    def get_labels(self):
+        labels = self.wait.until(
+            EC.visibility_of_all_elements_located(self.LABELS)
+        )
+        return [label.text.strip() for label in labels]

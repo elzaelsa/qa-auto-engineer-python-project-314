@@ -130,24 +130,18 @@ def test_bulk_delete_statuses(browser):
     driver.get(os.environ["APP_BASE_URL"] + "/#/task_statuses")
 
     statuses_page = StatusesPage(driver)
-    statuses_page.is_opened()
+    assert statuses_page.is_opened()
 
-    statuses_to_delete = [
-        "To Review",
-        "To Be Fixed",
-    ]
+    assert statuses_page.get_statuses_count() > 0
 
-    for name in statuses_to_delete:
-        statuses_page.select_status(name)
+    statuses_page.select_all_statuses()
 
     statuses_page.delete_selected_statuses()
 
-    driver.get(os.environ["APP_BASE_URL"] + "/#/task_statuses")
-    statuses_page.is_opened()
+    statuses_page.wait.until(
+        lambda driver: len(
+            driver.find_elements(*StatusesPage.STATUS_ROWS)
+        ) == 0
+    )
 
-    rows = driver.find_elements(*StatusesPage.STATUS_ROWS)
-
-    remaining_names = [statuses_page.get_status_data(row)["name"] for row in rows]
-
-    for name in statuses_to_delete:
-        assert name not in remaining_names
+    assert statuses_page.get_statuses_count() == 0

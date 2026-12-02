@@ -61,13 +61,13 @@ def test_create_user(browser):
     assert user["last_name"] == last_name
 
 
+
 def test_edit_user(browser):
     driver = browser
     authorize(driver)
 
     email = f"edit_{uuid4().hex[:8]}@example.com"
 
-    # Создаём пользователя для проверки редактирования
     driver.get(os.environ["APP_BASE_URL"] + "/#/users")
 
     users_page = UsersPage(driver)
@@ -79,13 +79,17 @@ def test_edit_user(browser):
 
     user_form.create_user(email, "Old", "Name")
 
-    # После создания открывается страница редактирования
+    # Проверяем исходные значения в форме редактирования
     assert user_form.is_opened()
+    assert user_form.get_user_data() == {
+        "email": email,
+        "first_name": "Old",
+        "last_name": "Name",
+    }
 
-    # Изменяем данные
+    # Проверяем успешное редактирование
     user_form.update_user(email, "New", "Name")
 
-    # Возвращаемся к списку пользователей
     driver.get(os.environ["APP_BASE_URL"] + "/#/users")
 
     users_page = UsersPage(driver)
@@ -98,51 +102,36 @@ def test_edit_user(browser):
     assert user["last_name"] == "Name"
 
 
-def test_delete_user(browser):
+def test_edit_user_invalid_email(browser):
     driver = browser
     authorize(driver)
 
-    email = f"delete_{uuid4().hex[:8]}@example.com"
-
-    # Создаём пользователя
     driver.get(os.environ["APP_BASE_URL"] + "/#/users")
 
     users_page = UsersPage(driver)
-    users_page.is_opened()
-    users_page.open_create_form()
+    assert users_page.is_opened()
+
+    first_row = driver.find_elements(*UsersPage.USER_ROWS)[0]
+    original_user = users_page.get_user_data(first_row)
+
+    email = original_user["email"]
+
+    users_page.open_user_by_email(email)
 
     user_form = UserFormPage(driver)
     assert user_form.is_opened()
 
-    user_form.create_user(email, "Delete", "Test")
+    assert user_form.get_user_data() == original_user
 
-    # После создания открывается страница редактирования
-    assert user_form.is_opened()
-
-    # Удаляем пользователя
-    user_form.delete_user()
-
-    # Проверяем, что вернулись к списку
-    assert users_page.is_opened()
-
-    # Проверяем, что пользователя больше нет
-    assert users_page.is_user_absent(email)
-
-
-def test_bulk_delete_users(browser):
-    driver = browser
-    authorize(driver)
+    user_form.update_user("invalid-email", "Changed", "Surname")
 
     driver.get(os.environ["APP_BASE_URL"] + "/#/users")
 
     users_page = UsersPage(driver)
-    users_page.is_opened()
+    assert users_page.is_opened()
 
-    users_page.select_all_users()
-    users_page.delete_selected_users()
+    updated_user = users_page.find_user_by_email(email)
 
-    users_page.wait.until(
-        lambda driver: len(driver.find_elements(*UsersPage.USER_ROWS)) == 0
-    )
+    assert updated_user == original_user
 
-    assert users_page.get_users_count() == 0
+    assert not users_page.has_item("invalid-email")

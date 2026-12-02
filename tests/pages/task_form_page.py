@@ -75,3 +75,11 @@ class TaskFormPage(FormPage):
         self.eventually(
             lambda driver: label in driver.find_element(*self.LABEL_CONTAINER).text
         )
+
+    def get_assignee(self):
+        locator = (
+            By.CSS_SELECTOR,
+            ".ra-input-assignee_id [class*='singleValue']",
+        )
+
+        return self.visible(locator).text.strip()
