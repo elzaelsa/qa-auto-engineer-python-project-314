@@ -225,11 +225,26 @@ def test_filter_by_label(browser):
 
     board_page.filter_by_label(expected_label)
 
-    board_page.eventually(
-        lambda driver: (
-            board_page.get_all_card_titles() != initial_titles
-        )
-    )
+    state = {
+        "titles": None,
+        "stable_count": 0,
+    }
+
+    def is_filtered_list_loaded(driver):
+        titles = board_page.get_all_card_titles()
+
+        if not titles or titles == initial_titles:
+            return False
+
+        if titles == state["titles"]:
+            state["stable_count"] += 1
+        else:
+            state["titles"] = titles
+            state["stable_count"] = 0
+
+        return state["stable_count"] >= 3
+
+    board_page.eventually(is_filtered_list_loaded)
 
     filtered_titles = [
         card.find_element(*board_page.CARD_TITLE).text.strip()
@@ -242,6 +257,12 @@ def test_filter_by_label(browser):
         board_page.open_card_show(title)
 
         task_show_page = TaskShowPage(driver)
+        task_show_page.is_opened()
+
+        board_page.eventually(
+            lambda driver: expected_label in task_show_page.get_labels()
+        )
+
         actual_labels = task_show_page.get_labels()
 
         print(f"Задача: {title}")
