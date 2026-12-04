@@ -79,15 +79,14 @@ def test_edit_user(browser):
 
     user_form.create_user(email, "Old", "Name")
 
-    # Проверяем исходные значения в форме редактирования
     assert user_form.is_opened()
     assert user_form.get_user_data() == {
         "email": email,
         "first_name": "Old",
         "last_name": "Name",
     }
+    assert user_form.is_email_valid()
 
-    # Проверяем успешное редактирование
     user_form.update_user(email, "New", "Name")
 
     driver.get(os.environ["APP_BASE_URL"] + "/#/users")
@@ -135,3 +134,34 @@ def test_edit_user_invalid_email(browser):
     assert updated_user == original_user
 
     assert not users_page.has_item("invalid-email")
+
+def test_delete_user(browser):
+    driver = browser
+    authorize(driver)
+
+    driver.get(os.environ["APP_BASE_URL"] + "/#/users")
+
+    users_page = UsersPage(driver)
+    assert users_page.is_opened()
+
+    first_row = driver.find_elements(*UsersPage.USER_ROWS)[0]
+    user = users_page.get_user_data(first_row)
+    email = user["email"]
+
+    users_page.open_user_by_email(email)
+
+    user_form = UserFormPage(driver)
+    assert user_form.is_opened()
+    assert user_form.get_email() == email
+
+    user_form.delete_user()
+
+    users_page = UsersPage(driver)
+    assert users_page.is_opened()
+
+    rows = driver.find_elements(*UsersPage.USER_ROWS)
+
+    assert all(
+        users_page.get_user_data(row)["email"] != email
+        for row in rows
+    )
